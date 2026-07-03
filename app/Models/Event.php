@@ -49,9 +49,6 @@ class Event extends Model
         return $this->hasMany(Booking::class);
     }
 
-    /**
-     * Get the full image URL, supporting both file paths and external URLs.
-     */
     public function getImageUrlAttribute(): ?string
     {
         if (! $this->image) {

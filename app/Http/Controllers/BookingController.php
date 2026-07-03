@@ -46,19 +46,12 @@ class BookingController extends Controller
             ->with('success', 'Booking created! Please complete your payment to get your tickets.');
     }
 
-    /**
-     * Download the QR code for a booking as an SVG image.
-     * SVG is used instead of PNG because it requires no extra PHP extensions
-     * and renders crisply at any size — perfect for printing.
-     */
     public function downloadQr(Booking $booking)
     {
-        // Ensure the user owns this booking
         if ($booking->user_id !== auth()->id()) {
             abort(403);
         }
 
-        // QR code is only available after payment
         if (!$booking->isPaid()) {
             abort(403, 'Payment required to download QR code.');
         }

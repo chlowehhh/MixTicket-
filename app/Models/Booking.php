@@ -25,10 +25,6 @@ class Booking extends Model
         'paid_at' => 'datetime',
     ];
 
-    /**
-     * Boot the model and register a creating event to auto-generate
-     * a unique ticket reference for each booking.
-     */
     protected static function booted(): void
     {
         static::creating(function (self $booking) {
@@ -36,9 +32,6 @@ class Booking extends Model
         });
     }
 
-    /**
-     * Generate a unique ticket reference like TKT-XXXXXXXX.
-     */
     public static function generateUniqueReference(): string
     {
         do {
@@ -63,17 +56,11 @@ class Booking extends Model
         return $this->belongsTo(TicketTier::class);
     }
 
-    /**
-     * Check if the booking has been paid.
-     */
     public function isPaid(): bool
     {
         return $this->paid_at !== null;
     }
 
-    /**
-     * Mark the booking as paid.
-     */
     public function markAsPaid(string $paymentMethod): void
     {
         $this->update([
@@ -83,9 +70,6 @@ class Booking extends Model
         ]);
     }
 
-    /**
-     * Get the data to encode in the QR code.
-     */
     public function qrData(): string
     {
         return json_encode([

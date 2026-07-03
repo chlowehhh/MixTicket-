@@ -77,7 +77,7 @@
 
             <div class="pt-4 border-t border-gray-800">
                 <div class="flex items-center justify-between mb-3">
-                    <label class="block text-sm font-medium text-gray-700">Ticket Tiers</label>
+                    <label class="block text-sm font-medium text-gray-300">Ticket Tiers</label>
                     <button type="button" onclick="addTierRow()"
                             class="text-sm font-medium text-red-400 hover:text-red-300">
                         + Add Tier
@@ -87,12 +87,17 @@
                 <div id="tier-rows" class="space-y-3">
                     {{-- Initial tier row --}}
                     <div class="tier-row grid grid-cols-12 gap-2 items-start">
-                        <input type="text" name="tier_name[]" placeholder="Tier name (e.g. General)" required
-                               class="col-span-5 rounded-lg border-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
+                        <select name="tier_name[]" required
+                                class="col-span-5 rounded-lg border-gray-700 bg-gray-800 text-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
+                            <option value="" disabled selected>Select tier type</option>
+                            <option value="General Ad">General Ad</option>
+                            <option value="VIP">VIP</option>
+                            <option value="Patron">Patron</option>
+                        </select>
                         <input type="number" name="tier_price[]" placeholder="Price" step="0.01" min="0" required
-                               class="col-span-3 rounded-lg border-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
+                               class="col-span-3 rounded-lg border-gray-700 bg-gray-800 text-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
                         <input type="number" name="tier_total[]" placeholder="Seats" min="1" required
-                               class="col-span-3 rounded-lg border-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
+                               class="col-span-3 rounded-lg border-gray-700 bg-gray-800 text-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
                         <button type="button" onclick="removeTierRow(this)"
                                 class="col-span-1 text-gray-500 hover:text-red-400 text-sm pt-2">Remove</button>
                     </div>
@@ -119,12 +124,17 @@
             const row = document.createElement('div');
             row.className = 'tier-row grid grid-cols-12 gap-2 items-start';
             row.innerHTML = `
-                <input type="text" name="tier_name[]" placeholder="Tier name (e.g. VIP)" required
-                       class="col-span-5 rounded-lg border-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
+                <select name="tier_name[]" required
+                        class="col-span-5 rounded-lg border-gray-700 bg-gray-800 text-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
+                    <option value="" disabled selected>Select tier type</option>
+                    <option value="General Ad">General Ad</option>
+                    <option value="VIP">VIP</option>
+                    <option value="Patron">Patron</option>
+                </select>
                 <input type="number" name="tier_price[]" placeholder="Price" step="0.01" min="0" required
-                       class="col-span-3 rounded-lg border-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
+                       class="col-span-3 rounded-lg border-gray-700 bg-gray-800 text-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
                 <input type="number" name="tier_total[]" placeholder="Seats" min="1" required
-                       class="col-span-3 rounded-lg border-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
+                       class="col-span-3 rounded-lg border-gray-700 bg-gray-800 text-gray-300 text-sm focus:ring-red-500 focus:border-red-500">
                 <button type="button" onclick="removeTierRow(this)"
                         class="col-span-1 text-gray-500 hover:text-red-400 text-sm pt-2">Remove</button>
             `;

@@ -153,8 +153,8 @@
                 <p class="text-sm text-red-400 mb-4">{{ $message }}</p>
             @enderror
 
-            {{-- Pay button --}}
-            <button type="submit" id="pay-button"
+            {{-- Pay button (opens confirmation modal) --}}
+            <button type="button" id="pay-button"
                     class="w-full bg-red-600 text-white font-semibold py-3 rounded-xl hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
                     disabled>
                 Pay &#8369;{{ number_format($booking->total_price, 2) }}
@@ -167,11 +167,71 @@
     </div>
 </div>
 
+{{-- Payment Confirmation Modal --}}
+<div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="bg-gray-900 rounded-2xl border border-gray-800 shadow-2xl max-w-md w-full mx-4 p-6 animate-modal-in">
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-100 mb-2">Confirm Payment</h3>
+            <p class="text-gray-400 text-sm">
+                You are about to pay <span class="font-semibold text-gray-200">&#8369;{{ number_format($booking->total_price, 2) }}</span>
+                for <span class="font-semibold text-gray-200">{{ $booking->ticketTier->name }} &times; {{ $booking->quantity }}</span>
+                via <span class="font-semibold text-gray-200" id="modal-payment-method">your selected method</span>.
+            </p>
+            <p class="text-gray-500 text-xs mt-2">This is a demo — no real money will be charged.</p>
+        </div>
+
+        @error('payment_method')
+            <p class="text-sm text-red-400 mb-4 text-center">{{ $message }}</p>
+        @enderror
+
+        <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" id="go-back-btn"
+                    class="flex-1 px-4 py-3 text-sm font-medium rounded-xl border border-gray-700 text-gray-300 hover:bg-gray-800 transition">
+                Go Back
+            </button>
+            <button type="button" id="continue-btn"
+                    class="flex-1 px-4 py-3 text-sm font-medium rounded-xl bg-red-600 text-white hover:bg-red-700 transition">
+                Continue
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes modal-in {
+        from { opacity: 0; transform: scale(0.95) translateY(10px); }
+        to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal-in {
+        animation: modal-in 0.2s ease-out;
+    }
+</style>
+
 <script>
+    const payButton = document.getElementById('pay-button');
+    const confirmModal = document.getElementById('confirm-modal');
+    const goBackBtn = document.getElementById('go-back-btn');
+    const continueBtn = document.getElementById('continue-btn');
+    const modalPaymentMethod = document.getElementById('modal-payment-method');
+    const form = document.getElementById('payment-form');
+
+    // Payment method labels for the modal
+    const methodLabels = {
+        'ewallet_gcash': 'GCash',
+        'ewallet_grabpay': 'GrabPay',
+        'ewallet_maya': 'Maya',
+        'card': 'Credit/Debit Card',
+    };
+
     // Enable pay button when a payment method is selected
     document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
         radio.addEventListener('change', function() {
-            document.getElementById('pay-button').disabled = false;
+            payButton.disabled = false;
 
             // Show/hide card fields
             const cardFields = document.getElementById('card-fields');
@@ -185,11 +245,41 @@
         });
     });
 
-    // Loading state on form submit
-    document.getElementById('payment-form').addEventListener('submit', function() {
-        const btn = document.getElementById('pay-button');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="inline-flex items-center gap-2"><svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg> Processing...</span>';
+    // Open confirmation modal on Pay click
+    payButton.addEventListener('click', function() {
+        const selected = document.querySelector('input[name="payment_method"]:checked');
+        if (selected) {
+            modalPaymentMethod.textContent = methodLabels[selected.value] || selected.value;
+        }
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+    });
+
+    // Go Back — close the modal
+    goBackBtn.addEventListener('click', function() {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+    });
+
+    // Close modal on backdrop click
+    confirmModal.addEventListener('click', function(e) {
+        if (e.target === confirmModal) {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        }
+    });
+
+    // Continue — submit the form with loading state
+    continueBtn.addEventListener('click', function() {
+        continueBtn.disabled = true;
+        continueBtn.innerHTML = '<span class="inline-flex items-center gap-2"><svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg> Processing...</span>';
+        form.submit();
+    });
+
+    // Loading state on form submit (also handle native submit)
+    form.addEventListener('submit', function() {
+        continueBtn.disabled = true;
+        continueBtn.innerHTML = '<span class="inline-flex items-center gap-2"><svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg> Processing...</span>';
     });
 </script>
 @endsection

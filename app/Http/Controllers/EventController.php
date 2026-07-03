@@ -21,7 +21,13 @@ class EventController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                   ->orWhere('venue', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhereHas('ticketTiers', function ($q) use ($search) {
+                      $q->where('name', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('user', function ($q) use ($search) {
+                      $q->where('name', 'like', "%{$search}%");
+                  });
             });
         }
 
@@ -100,13 +106,17 @@ class EventController extends Controller
         $this->authorizeEventOwner($event);
 
         $request->validate([
-            'title'       => 'required|string|max:255',
-            'description' => 'required|string',
-            'category'    => 'required|string|in:' . implode(',', Event::CATEGORIES),
-            'venue'       => 'required|string|max:255',
-            'event_date'  => 'required|date',
-            'status'      => 'required|in:on_sale,coming_soon,sold_out',
-            'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+            'title'         => 'required|string|max:255',
+            'description'   => 'required|string',
+            'category'      => 'required|string|in:' . implode(',', Event::CATEGORIES),
+            'venue'         => 'required|string|max:255',
+            'event_date'    => 'required|date',
+            'status'        => 'required|in:on_sale,coming_soon,sold_out',
+            'image'         => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+            'tier_name'     => 'required|array',
+            'tier_price'    => 'required|array',
+            'tier_total'    => 'required|array',
+            'tier_available'=> 'required|array',
         ]);
 
         $data = $request->only([
@@ -115,7 +125,6 @@ class EventController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            // Delete the old image if it's a local file
             if ($event->image && ! Str::startsWith($event->image, 'http')) {
                 Storage::disk('public')->delete($event->image);
             }
@@ -125,6 +134,32 @@ class EventController extends Controller
 
         $event->update($data);
 
+        $submittedIds = [];
+        foreach ($request->tier_name as $index => $name) {
+            $tierId = $request->tier_id[$index] ?? null;
+
+            if ($tierId && $existingTier = TicketTier::find($tierId)) {
+                $existingTier->update([
+                    'name'            => $name,
+                    'price'           => $request->tier_price[$index],
+                    'total_seats'     => $request->tier_total[$index],
+                    'available_seats' => $request->tier_available[$index],
+                ]);
+                $submittedIds[] = $tierId;
+            } else {
+                $newTier = TicketTier::create([
+                    'event_id'        => $event->id,
+                    'name'            => $name,
+                    'price'           => $request->tier_price[$index],
+                    'total_seats'     => $request->tier_total[$index],
+                    'available_seats' => $request->tier_available[$index],
+                ]);
+                $submittedIds[] = $newTier->id;
+            }
+        }
+
+        $event->ticketTiers()->whereNotIn('id', $submittedIds)->delete();
+
         return redirect()->route('events.index')->with('success', 'Event updated successfully!');
     }
 
@@ -132,7 +167,6 @@ class EventController extends Controller
     {
         $this->authorizeEventOwner($event);
 
-        // Delete the event image if it's a local file
         if ($event->image && ! Str::startsWith($event->image, 'http')) {
             Storage::disk('public')->delete($event->image);
         }
@@ -141,9 +175,6 @@ class EventController extends Controller
         return redirect()->route('events.index')->with('success', 'Event deleted successfully!');
     }
 
-    /**
-     * Abort with a 403 unless the current user owns the event or is an admin.
-     */
     protected function authorizeEventOwner(Event $event): void
     {
         if (auth()->id() !== $event->user_id && ! auth()->user()->isAdmin()) {

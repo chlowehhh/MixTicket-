@@ -7,6 +7,12 @@
     <h1 class="text-2xl font-bold mb-1">Welcome back</h1>
     <p class="text-sm text-gray-400 mb-6">Log in to book tickets and manage your events.</p>
 
+    @if(session('success'))
+        <div class="mb-6 rounded-lg bg-green-900/20 border border-green-800 px-4 py-3 text-sm text-green-300">
+            {{ session('success') }}
+        </div>
+    @endif
+
     @if($errors->any())
         <div class="mb-6 rounded-lg bg-red-900/20 border border-red-800 px-4 py-3 text-sm text-red-300">
             <ul class="list-disc list-inside space-y-1">

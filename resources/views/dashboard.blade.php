@@ -5,7 +5,6 @@
 @section('content')
 
     <h1 class="text-2xl font-bold mb-1">Welcome back, {{ auth()->user()->name }}</h1>
-    <p class="text-sm text-gray-400 mb-8">Here's what's happening with your tickets.</p>
 
     {{-- Stat cards --}}
     <div class="grid grid-cols-1 sm:grid-cols-1 gap-4 mb-10 max-w-sm">

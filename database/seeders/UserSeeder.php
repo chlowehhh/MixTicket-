@@ -11,24 +11,19 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::create([
-            'name'     => 'Admin User',
-            'email'    => 'admin@eventhub.test',
-            'password' => Hash::make('password'),
-            'role'     => 'admin',
+            'name'              => 'Mico Carandang',
+            'email'             => 'mico@eventhub.test',
+            'password'          => Hash::make('password'),
+            'role'              => 'user',
+            'email_verified_at' => now(),
         ]);
 
         User::create([
-            'name'     => 'Mico Carandang',
-            'email'    => 'mico@eventhub.test',
-            'password' => Hash::make('password'),
-            'role'     => 'user',
-        ]);
-
-        User::create([
-            'name'     => 'Jane Dela Cruz',
-            'email'    => 'jane@eventhub.test',
-            'password' => Hash::make('password'),
-            'role'     => 'user',
+            'name'              => 'Jane Dela Cruz',
+            'email'             => 'jane@eventhub.test',
+            'password'          => Hash::make('password'),
+            'role'              => 'user',
+            'email_verified_at' => now(),
         ]);
     }
 }

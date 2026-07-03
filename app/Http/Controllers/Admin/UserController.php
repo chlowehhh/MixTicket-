@@ -27,7 +27,6 @@ class UserController extends Controller
             'role'  => 'required|in:user,admin',
         ]);
 
-        // Prevent an admin from demoting their own account.
         if ($user->id === auth()->id() && $request->role !== $user->role) {
             return back()->with('error', 'You cannot change your own role.');
         }
@@ -39,7 +38,6 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
-        // Prevent an admin from deleting their own account.
         if ($user->id === auth()->id()) {
             return back()->with('error', 'You cannot delete your own account.');
         }
